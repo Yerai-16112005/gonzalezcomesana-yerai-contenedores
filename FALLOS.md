@@ -2,7 +2,4 @@
 
 | Síntoma | Diagnóstico: comando/log | Causa | Solución aplicada | Verificación |
 |---|---|---|---|---|
-
-Registra el fallo real que encuentres en la configuración inicial y cualquier
-otro problema relevante. Si algo funciona a la primera, documenta esa
-comprobación en `COMANDOS.md`; no inventes errores.
+| La tarea `cargar` del DAG `etl_productos` falla al intentar conectarse a la base de datos `datos` (error de conexión rechazada en `localhost:5432`). | Inspección de `docker-compose.yml` y `.env` (`cat docker-compose.yml` y `cat .env`), donde se observa `ETL_DB_HOST: ${ETL_DB_HOST:-localhost}`, mientras que la conexión de metadatos `AIRFLOW__DATABASE__SQL_ALCHEMY_CONN` apunta correctamente al host `postgres`. | En la red interna de Docker Compose, `localhost` (`127.0.0.1`) apunta al propio contenedor `airflow`, donde no hay ningún servidor PostgreSQL escuchando. PostgreSQL se ejecuta en un contenedor independiente accesible mediante el nombre de servicio `postgres`. | Se actualizó `ETL_DB_HOST` a `postgres` tanto en `.env` (`ETL_DB_HOST=postgres`) como en el valor por defecto de `docker-compose.yml` (`ETL_DB_HOST: ${ETL_DB_HOST:-postgres}`). | Validación con `docker compose config -q` sin errores, arranque del stack con `docker compose up -d` y ejecución completa del DAG `etl_productos` con inserción verificada en la tabla `productos`. |
