@@ -54,11 +54,11 @@ Resultado tras la primera ejecución (3 filas):
 - `RATON` — `12.10`
 - `PANTALLA` — `121.00`
 
-Al ejecutar el DAG una segunda vez, las filas se duplicaron a **6** porque la tarea `cargar` realiza `INSERT INTO` sin `TRUNCATE` ni `ON CONFLICT` (carga no idempotente). Las evidencias de la ejecución y los comandos están en [`evidencias/`](./evidencias/) y [`COMANDOS.md`](./COMANDOS.md).
+Cada nueva ejecución del DAG vuelve a insertar las 3 filas (tras la segunda hay **6**), porque la tarea `cargar` hace `INSERT INTO` sin `TRUNCATE` ni `ON CONFLICT` (carga no idempotente). La captura de la consulta se tomó con una sola ejecución cargada, por eso muestra 3 filas. Las evidencias y los comandos están en [`evidencias/`](./evidencias/) y [`COMANDOS.md`](./COMANDOS.md).
 
 ## Persistencia y limpieza
 
-Para comprobar la persistencia se ejecutó `docker compose down`, seguido de `docker compose up -d` y una nueva consulta `SELECT` sobre `productos`. Las **6 filas** se conservaron intactas gracias al volumen con nombre `postgres_data`.
+Para comprobar la persistencia se ejecutó `docker compose down`, seguido de `docker compose up -d` y una nueva consulta `SELECT` sobre `productos`. Las **3 filas** que había (mismos `id`) se conservaron gracias al volumen con nombre `postgres_data`.
 
 - **Detener sin borrar los datos:**
   ```bash
